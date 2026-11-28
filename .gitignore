@@ -1,0 +1,23 @@
+# Dependencies and build output
+node_modules/
+build/
+bin/
+obj/
+.react-router/
+
+# Environment
+.env
+.env.*
+!.env.example
+
+# Test output
+playwright-report/
+test-results/
+coverage/
+
+# Logs, IDEs and OS
+*.log
+.idea/
+.vs/
+*.DotSettings.user
+.DS_Store
