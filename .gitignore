@@ -21,3 +21,6 @@ coverage/
 .vs/
 *.DotSettings.user
 .DS_Store
+
+# Claude Code worktrees
+.claude/worktrees/
