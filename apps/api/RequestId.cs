@@ -20,7 +20,12 @@ public static partial class RequestId
             var id = SafeId().IsMatch(incoming) ? incoming : Guid.NewGuid().ToString();
 
             context.TraceIdentifier = id;
-            context.Response.Headers[Header] = id;
+            // Set as the response starts: the exception handler clears headers set before it runs.
+            context.Response.OnStarting(() =>
+            {
+                context.Response.Headers[Header] = id;
+                return Task.CompletedTask;
+            });
 
             var logger = context.RequestServices.GetRequiredService<ILoggerFactory>().CreateLogger("GroceryList.Api.Request");
             // "RequestId" is already taken by ASP.NET Core (it holds the connection id).
