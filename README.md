@@ -33,6 +33,14 @@ pnpm dev:web      # http://localhost:5173
 
 The web app calls the API at `API_URL` (default `http://localhost:5080` outside production). See `apps/web/.env.example`.
 
+## Tests
+
+```bash
+dotnet test       # API unit and integration tests
+```
+
+The API tests are in `apps/api.Tests`. Integration tests start their own Postgres in Docker with Testcontainers, so Docker must be running, but `pnpm db:up` isn't needed. Each test creates its own user, and `ApiFixture.ClientFor(userId)` makes requests as that user.
+
 ## The API contract
 
 Building the API writes `apps/api/openapi.json`. `pnpm gen:api` rebuilds it and regenerates `apps/web/app/lib/api.generated.ts`. Both files are committed. `apps/web/app/lib/api.server.ts` is hand-written and never generated.

@@ -16,8 +16,9 @@ Run from the repo root.
 | Build everything | `pnpm build` |
 | Type-check the web app | `pnpm typecheck` |
 | Regenerate the API client | `pnpm gen:api` |
+| Run the API tests (needs Docker) | `dotnet test` |
 
-There are no automated tests yet. Before a PR, `pnpm build` and `pnpm typecheck` must pass.
+Before a PR, `pnpm build`, `pnpm typecheck` and `dotnet test` must pass. The web app has no automated tests yet.
 
 ## Rules
 
@@ -40,7 +41,7 @@ Jay and Claude work at the same time, so each works in a separate checkout.
 
 1. Start from the latest `origin/main` in a new worktree.
 2. Keep the change to one purpose. If it grows past that, split it into separate PRs.
-3. Before opening the PR: `git fetch origin && git rebase origin/main`, then `pnpm build` and `pnpm typecheck`.
+3. Before opening the PR: `git fetch origin && git rebase origin/main`, then `pnpm build`, `pnpm typecheck` and `dotnet test`.
 4. Open the PR with the template in `.github/pull_request_template.md`, filled in. Say what wasn't tested.
 5. Fix CI failures and answer review comments on the same branch.
 6. Once the PR is merged or closed, delete the worktree and branch.
