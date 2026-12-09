@@ -28,6 +28,24 @@ Before a PR, `pnpm build`, `pnpm typecheck` and `dotnet test` must pass. The web
 - The browser only talks to the BFF. Secrets and `API_URL` stay server-side.
 - Follow `.editorconfig`: 2 spaces, 4 for C#.
 
+### Tests
+
+- API integration tests run as Development, the `WebApplicationFactory` default. Override only what must differ, in `ApiFactory` (`UseSetting`, `ConfigureTestServices`). Don't change the environment.
+- Tests must not depend on the order of rows created in the same millisecond. v7 GUIDs aren't monotonic within one.
+
+### Configuration
+
+- Never put secrets in `appsettings*.json` or in a task definition's plain `environment`. Reference them through the task definition's `secrets`.
+- A config provider added in `Program.cs` (e.g. Secrets Manager) overrides everything, including tests: load it only outside Development.
+
+## Standards for Claude's work
+
+- Separate what was verified, and how, from what was assumed: in PR descriptions, review findings and summaries.
+- Before applying a fix, including a review finding, say what else it changes. Look hardest at config, environment, DI, auth and migrations, where passing tests prove little.
+- Don't apply a review finding marked plausible without checking it first.
+- Prefer evidence to recall: run it, probe it, or read the library's source at the version in use.
+- When raising an issue or a decision, link the exact lines and quote the few that matter.
+
 ## How we work: parallel, through pull requests
 
 Jay and Claude work at the same time, so each works in a separate checkout.
@@ -36,20 +54,25 @@ Jay and Claude work at the same time, so each works in a separate checkout.
 - **Claude** works only in its own git worktree, one per task, on a branch named `claude/<short-task-name>`. Claude never edits, stashes, commits or switches branches in Jay's checkout.
 - **`main` is protected.** Every change, Jay's included, lands through a pull request. Nobody pushes to `main` directly.
 - **Only Jay merges.** Claude never merges a PR, enables auto-merge or force-pushes to `main`.
+- **`PLAN.md`, `ISSUES.md` and `NOTES.md` live outside the repo,** in the parent folder, so they never go through a PR. Parallel sessions can overwrite each other there: only one session edits them at a time, and only the entries for its own task.
+- **Run only as many parallel tasks as Jay can review.**
 
 ### When Claude does a task
 
 1. Start from the latest `origin/main` in a new worktree.
 2. Keep the change to one purpose. If it grows past that, split it into separate PRs.
-3. Before opening the PR: `git fetch origin && git rebase origin/main`, then `pnpm build`, `pnpm typecheck` and `dotnet test`.
-4. Open the PR with the template in `.github/pull_request_template.md`, filled in. Say what wasn't tested.
-5. Fix CI failures and answer review comments on the same branch.
-6. Once the PR is merged or closed, delete the worktree and branch.
+3. For new tests: run them several times to catch flakiness. For important ones, break the code on purpose and confirm they fail.
+4. Before opening the PR: `git fetch origin && git rebase origin/main`, then `pnpm build`, `pnpm typecheck` and `dotnet test`.
+5. Open the PR with the template in `.github/pull_request_template.md`, filled in. Say what wasn't tested.
+6. Fix CI failures and answer review comments on the same branch. After applying review findings, re-check the fix diff for side effects before pushing.
+7. Once the PR is merged or closed, delete the worktree and branch.
 
-### When Claude reviews Jay's PR
+### When Claude reviews a PR
 
-- Review against `origin/main` in a separate worktree, never in Jay's checkout.
+- Review against the PR's base branch, in a separate worktree, never in Jay's checkout.
+- Review in a fresh session, not the one that wrote the code.
 - Focus on bugs, security, missed rules from this file, and duplicated helpers. Keep style nits few and label them.
+- Mark each finding verified or plausible. Verify before suggesting a fix, and say what the fix would change besides the bug.
 - Post comments on the PR. Change Jay's branch only when asked.
 
 ### Shared decisions
