@@ -84,8 +84,6 @@ public sealed class ApiFactory(string connectionString) : WebApplicationFactory<
 {
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
-        // Not Development: appsettings.Development.json holds the dev database's connection string.
-        builder.UseEnvironment("Testing");
         builder.UseSetting("ConnectionStrings:Default", connectionString);
         // Keep test output readable: only warnings and errors from the app.
         builder.UseSetting("Logging:LogLevel:Default", "Warning");
