@@ -16,9 +16,11 @@ Run from the repo root.
 | Build everything | `pnpm build` |
 | Type-check the web app | `pnpm typecheck` |
 | Regenerate the API client | `pnpm gen:api` |
+| Lint the web app | `pnpm lint` |
+| Run the web tests | `pnpm test` |
 | Run the API tests (needs Docker) | `dotnet test` |
 
-Before a PR, `pnpm build`, `pnpm typecheck` and `dotnet test` must pass. The web app has no automated tests yet.
+Before a PR, `pnpm build`, `pnpm typecheck`, `pnpm lint`, `pnpm test` and `dotnet test` must pass. The web tests (Vitest, Testing Library, MSW) sit next to the code as `*.test.ts(x)`, with shared setup in `apps/web/test/`.
 
 ## Rules
 
@@ -32,6 +34,7 @@ Before a PR, `pnpm build`, `pnpm typecheck` and `dotnet test` must pass. The web
 
 - API integration tests run as Development, the `WebApplicationFactory` default. Override only what must differ, in `ApiFactory` (`UseSetting`, `ConfigureTestServices`). Don't change the environment.
 - Tests must not depend on the order of rows created in the same millisecond. v7 GUIDs aren't monotonic within one.
+- Web tests mock the API with MSW at `API_URL` (`apps/web/test/msw.ts`). A request with no handler fails the test. Declare each response a test relies on with `server.use`.
 
 ### Configuration
 
@@ -62,7 +65,7 @@ Jay and Claude work at the same time, so each works in a separate checkout.
 1. Start from the latest `origin/main` in a new worktree.
 2. Keep the change to one purpose. If it grows past that, split it into separate PRs.
 3. For new tests: run them several times to catch flakiness. For important ones, break the code on purpose and confirm they fail.
-4. Before opening the PR: `git fetch origin && git rebase origin/main`, then `pnpm build`, `pnpm typecheck` and `dotnet test`.
+4. Before opening the PR: `git fetch origin && git rebase origin/main`, then `pnpm build`, `pnpm typecheck`, `pnpm lint`, `pnpm test` and `dotnet test`.
 5. Open the PR with the template in `.github/pull_request_template.md`, filled in. Say what wasn't tested.
 6. Fix CI failures and answer review comments on the same branch. After applying review findings, re-check the fix diff for side effects before pushing.
 7. Once the PR is merged or closed, delete the worktree and branch.
