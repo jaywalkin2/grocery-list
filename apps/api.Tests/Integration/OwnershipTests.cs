@@ -9,7 +9,7 @@ namespace GroceryList.Api.Tests.Integration;
 
 /// <summary>
 /// Another user's list or item must look exactly like one that doesn't exist: 404, never 403,
-/// and nothing changes. Phase 3 keeps these tests and only changes how ActAs/ClientFor log in.
+/// and nothing changes. Phase 3 keeps these tests and only changes how ClientFor logs in.
 /// </summary>
 public class OwnershipTests(ApiFixture api) : ApiTest(api)
 {

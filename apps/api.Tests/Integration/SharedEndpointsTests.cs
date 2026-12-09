@@ -27,6 +27,8 @@ public class SharedEndpointsTests(ApiFixture api) : ApiTest(api)
                 i.GetProperty("quantity").GetInt32(),
                 i.GetProperty("category").GetString(),
                 i.GetProperty("checked").GetBoolean()))
+            // Items made in the same millisecond can come back in either order, so don't test the order.
+            .OrderBy(i => i.Item1, StringComparer.Ordinal)
             .ToList();
         Assert.Equal([("Crisps", 3, "Snacks", false), ("Lemonade", 1, null, true)], items);
     }

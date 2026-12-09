@@ -10,6 +10,7 @@
 
 - [ ] `pnpm build`
 - [ ] `pnpm typecheck`
+- [ ] `dotnet test`
 - [ ] Tried it in the app (describe what you did)
 
 <!-- Say what was NOT tested. -->
