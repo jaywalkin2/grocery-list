@@ -1,22 +1,18 @@
 import { data, Form, Link, redirect, useFetcher, useSearchParams, useSubmit } from "react-router";
 
 import type { Route } from "./+types/list-editor";
-import type { components } from "~/lib/api.generated";
+import { AddItemForm } from "~/components/AddItemForm";
+import { ItemRow } from "~/components/ItemRow";
 import { getApi, loadOrThrow, mutate, type FieldErrors } from "~/lib/api.server";
 import {
-  CATEGORY_MAX,
   hasErrors,
   isGuid,
   NAME_MAX,
-  QUANTITY_MAX,
-  QUANTITY_MIN,
   text,
   validateCategory,
   validateName,
   validateQuantity,
 } from "~/lib/validation";
-
-type Item = components["schemas"]["ItemDto"];
 
 export function meta({ loaderData }: Route.MetaArgs) {
   return [{ title: loaderData ? `${loaderData.list.name} · Grocery list` : "List not found · Grocery list" }];
@@ -136,38 +132,7 @@ export default function ListEditor({ loaderData, actionData }: Route.ComponentPr
       {list.items.length === 0 && <p className="muted">No items yet.</p>}
 
       <h2>Add an item</h2>
-      <Form method="post" key={addFormKey}>
-        <input type="hidden" name="intent" value="add-item" />
-        <div className="row">
-          <label>
-            Name
-            <input type="text" name="name" required maxLength={NAME_MAX} defaultValue={addFailed?.values.name} />
-          </label>
-          <label>
-            Quantity
-            <input
-              type="number"
-              name="quantity"
-              required
-              min={QUANTITY_MIN}
-              max={QUANTITY_MAX}
-              step={1}
-              defaultValue={addFailed?.values.quantity ?? "1"}
-            />
-          </label>
-          <label>
-            Category
-            <input type="text" name="category" maxLength={CATEGORY_MAX} defaultValue={addFailed?.values.category} />
-          </label>
-          <button type="submit">Add</button>
-        </div>
-        {addFailed &&
-          Object.values(addFailed.errors).map((message) => (
-            <p key={message} className="error">
-              {message}
-            </p>
-          ))}
-      </Form>
+      <AddItemForm key={addFormKey} failed={addFailed} />
 
       <h2>Share</h2>
       <p className="muted">Anyone with this link can see the list, read-only.</p>
@@ -234,39 +199,5 @@ function RenameForm({
       </div>
       {failed?.errors.name && <p className="error">{failed.errors.name}</p>}
     </fetcher.Form>
-  );
-}
-
-function ItemRow({ item }: { item: Item }) {
-  const toggle = useFetcher();
-  const remove = useFetcher();
-
-  return (
-    <li>
-      <toggle.Form method="post">
-        <input type="hidden" name="intent" value="toggle-item" />
-        <input type="hidden" name="itemId" value={item.id} />
-        <input type="hidden" name="checked" value={String(!item.checked)} />
-        <button
-          type="submit"
-          className="check"
-          aria-label={item.checked ? `Uncheck ${item.name}` : `Check ${item.name}`}
-          aria-pressed={item.checked}
-        >
-          {item.checked ? "☑" : "☐"}
-        </button>
-      </toggle.Form>
-      <span className={item.checked ? "name checked" : "name"}>
-        {item.name} <span className="muted">× {item.quantity}</span>
-        {item.category && <span className="muted"> · {item.category}</span>}
-      </span>
-      <remove.Form method="post">
-        <input type="hidden" name="intent" value="delete-item" />
-        <input type="hidden" name="itemId" value={item.id} />
-        <button type="submit" aria-label={`Delete ${item.name}`}>
-          Delete
-        </button>
-      </remove.Form>
-    </li>
   );
 }
