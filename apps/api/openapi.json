@@ -2,7 +2,8 @@
   "openapi": "3.1.1",
   "info": {
     "title": "GroceryList.Api | v1",
-    "version": "1.0.0"
+    "version": "1.0.0",
+    "x-hand-edited": true
   },
   "paths": {
     "/shared/{token}": {
