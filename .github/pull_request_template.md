@@ -14,6 +14,8 @@
 
 - [ ] `pnpm build`
 - [ ] `pnpm typecheck`
+- [ ] `pnpm lint`
+- [ ] `pnpm test`
 - [ ] `dotnet test`
 - [ ] Tried it in the app (describe what you did)
 
