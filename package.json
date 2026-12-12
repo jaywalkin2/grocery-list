@@ -13,6 +13,8 @@
     "dev:web": "pnpm --filter web dev",
     "gen:api": "dotnet build apps/api && pnpm --filter web gen:api",
     "typecheck": "pnpm --filter web typecheck",
-    "build": "dotnet build apps/api && pnpm --filter web build"
+    "build": "dotnet build apps/api && pnpm --filter web build",
+    "test": "pnpm --filter web test",
+    "lint": "pnpm --filter web lint"
   }
 }
