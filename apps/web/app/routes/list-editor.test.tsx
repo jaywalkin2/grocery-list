@@ -172,6 +172,37 @@ describe("list editor action: add-item", () => {
   });
 });
 
+describe("list editor action: toggle-item", () => {
+  it.each([
+    { checked: "true", sent: true },
+    { checked: "false", sent: false },
+  ])("sends checked=$sent with only that field set when the form posts $checked", async ({ checked, sent }) => {
+    let patched: string | undefined;
+    let body: unknown;
+    server.use(
+      http.patch(api("/lists/:listId/items/:itemId"), async ({ request, params }) => {
+        patched = `${params.listId}/${params.itemId}`;
+        body = await request.json();
+        return HttpResponse.json({ id: ITEM_ID, name: "Milk", quantity: 2, category: "Dairy", checked: sent });
+      }),
+    );
+
+    const result = await callAction({ intent: "toggle-item", itemId: ITEM_ID, checked });
+
+    expect(patched).toBe(`${LIST_ID}/${ITEM_ID}`);
+    expect(body).toEqual({ name: null, quantity: null, category: null, checked: sent });
+    expect(result).toEqual({ intent: "toggle-item", ok: true });
+  });
+
+  it("treats a 404 as success: the item is already gone", async () => {
+    server.use(http.patch(api("/lists/:listId/items/:itemId"), () => new HttpResponse(null, { status: 404 })));
+
+    const result = await callAction({ intent: "toggle-item", itemId: ITEM_ID, checked: "true" });
+
+    expect(result).toEqual({ intent: "toggle-item", ok: true });
+  });
+});
+
 describe("list editor action: delete-item", () => {
   it("deletes the item through the API", async () => {
     let deleted: string | undefined;

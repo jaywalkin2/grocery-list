@@ -1,8 +1,8 @@
 import { setupServer } from "msw/node";
 
 /**
- * The API base URL the app is configured with in tests. MSW handlers match on it,
- * so a request to any other host fails the test (onUnhandledRequest: "error").
+ * The API base URL the app is configured with in tests. MSW handlers match on it.
+ * A request with no handler fails the test: see test/setup.ts (`onUnhandledFrame` and the afterEach check).
  */
 export const API_URL = "http://api.test";
 
