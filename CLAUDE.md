@@ -62,10 +62,10 @@ Jay and Claude work at the same time, so each works in a separate checkout.
 
 ### When Claude does a task
 
-1. Start from the latest `origin/phase-one` in a new worktree, and open the PR against `phase-one`. It's the integration branch for now; it reaches `main` through its own PR.
+1. Start from the latest `origin/main` in a new worktree, unless the session names another base branch. Open the PR against the same branch you started from.
 2. Keep the change to one purpose. If it grows past that, split it into separate PRs.
 3. For new tests: run them several times to catch flakiness. For important ones, break the code on purpose and confirm they fail.
-4. Before opening the PR: `git fetch origin && git rebase origin/phase-one`, then `pnpm build`, `pnpm typecheck`, `pnpm lint`, `pnpm test` and `dotnet test`.
+4. Before opening the PR: `git fetch origin && git rebase origin/main` (or the session's base branch), then `pnpm build`, `pnpm typecheck`, `pnpm lint`, `pnpm test` and `dotnet test`.
 5. Open the PR with the template in `.github/pull_request_template.md`, filled in. Say what wasn't tested.
 6. Fix CI failures and answer review comments on the same branch. After applying review findings, re-check the fix diff for side effects before pushing.
 7. Once the PR is merged or closed, delete the worktree and branch.
