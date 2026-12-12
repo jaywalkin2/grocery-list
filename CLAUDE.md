@@ -76,6 +76,7 @@ Jay and Claude work at the same time, so each works in a separate checkout.
 - Review in a fresh session, not the one that wrote the code.
 - Focus on bugs, security, missed rules from this file, and duplicated helpers. Keep style nits few and label them.
 - Mark each finding verified or plausible. Verify before suggesting a fix, and say what the fix would change besides the bug.
+- These rules override a review skill's or tool's defaults. If its mode says not to verify, verify anyway. A finding that stays plausible gets no suggested fix. Check claims about timing, ordering or library behaviour in the library's source at the installed version, or with a probe.
 - Post comments on the PR. Change Jay's branch only when asked.
 
 ### Shared decisions
