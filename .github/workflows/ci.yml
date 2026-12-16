@@ -1,0 +1,106 @@
+name: CI
+
+# PLAN.md: "every PR and push to main". Pull requests run against any base,
+# so PRs into phase-one are checked too. phase-one has no push trigger: while
+# the phase-one -> main PR is open, each merge into phase-one re-runs CI on
+# that PR instead.
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# A new push to the same PR or branch cancels the run still in progress.
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+# The job ids web, api and contract are the required check names in branch
+# protection. Renaming one breaks protection until it is updated.
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      # Version comes from package.json's packageManager field.
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm lint
+      - run: pnpm test
+      # Typecheck and Vitest don't run the production Vite / React Router
+      # build. Only the web app: the api job already builds the API.
+      - run: pnpm --filter web build
+
+  api:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+
+      # SDK version and test runner come from global.json.
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      # setup-dotnet's own cache needs packages.lock.json, which the repo
+      # doesn't have, so cache the NuGet folder keyed on the project files.
+      - uses: actions/cache@v6
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('**/*.csproj', 'global.json') }}
+          restore-keys: nuget-${{ runner.os }}-
+
+      - run: dotnet build
+      # Testcontainers uses the Docker daemon on GitHub's Ubuntu runners.
+      - run: dotnet test --no-build
+
+  contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: pnpm/action-setup@v6
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - uses: actions/setup-dotnet@v6
+        with:
+          global-json-file: global.json
+
+      - uses: actions/cache@v6
+        with:
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('**/*.csproj', 'global.json') }}
+          restore-keys: nuget-${{ runner.os }}-
+
+      - run: pnpm install --frozen-lockfile
+
+      # Builds the API (which writes apps/api/openapi.json) and regenerates
+      # apps/web/app/lib/api.generated.ts from it.
+      - run: pnpm gen:api
+
+      - name: Fail if the generated files are out of date
+        run: |
+          if ! git diff --exit-code -- apps/api/openapi.json apps/web/app/lib/api.generated.ts; then
+            echo "::error::openapi.json or api.generated.ts is out of date. Run 'pnpm gen:api' and commit both files."
+            exit 1
+          fi
