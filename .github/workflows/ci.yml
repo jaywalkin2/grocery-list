@@ -40,6 +40,9 @@ jobs:
       - run: pnpm typecheck
       - run: pnpm lint
       - run: pnpm test
+      # Typecheck and Vitest don't run the production Vite / React Router
+      # build. Only the web app: the api job already builds the API.
+      - run: pnpm --filter web build
 
   api:
     runs-on: ubuntu-latest
