@@ -19,6 +19,8 @@ Run from the repo root.
 | Lint the web app | `pnpm lint` |
 | Run the web tests | `pnpm test` |
 | Run the API tests (needs Docker) | `dotnet test` |
+| Web coverage report (`apps/web/coverage/`) | `pnpm test:coverage` |
+| API coverage report (`TestResults/*.cobertura.xml`) | `pnpm test:api:coverage` |
 
 Before a PR, `pnpm build`, `pnpm typecheck`, `pnpm lint`, `pnpm test` and `dotnet test` must pass. The web tests (Vitest, Testing Library, MSW) sit next to the code as `*.test.ts(x)`, with shared setup in `apps/web/test/`.
 

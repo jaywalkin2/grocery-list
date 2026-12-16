@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Settings for Microsoft.Testing.Extensions.CodeCoverage, used by `pnpm test:api:coverage`. -->
+<Configuration>
+  <CodeCoverage>
+    <!-- Measure the API only, not the test project or third-party assemblies. -->
+    <ModulePaths>
+      <Include>
+        <ModulePath>.*GroceryList\.Api\.dll$</ModulePath>
+      </Include>
+    </ModulePaths>
+    <Sources>
+      <Exclude>
+        <!-- EF Core migrations are generated code. -->
+        <Source>.*[\\/]Data[\\/]Migrations[\\/].*</Source>
+      </Exclude>
+    </Sources>
+    <Attributes>
+      <Exclude>
+        <Attribute>^System\.CodeDom\.Compiler\.GeneratedCodeAttribute$</Attribute>
+        <Attribute>^System\.Diagnostics\.CodeAnalysis\.ExcludeFromCodeCoverageAttribute$</Attribute>
+      </Exclude>
+    </Attributes>
+  </CodeCoverage>
+</Configuration>
