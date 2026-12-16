@@ -4,20 +4,18 @@ import { http, HttpResponse } from "msw";
 import { createRoutesStub } from "react-router";
 import { describe, expect, it } from "vitest";
 
-import type { components } from "~/lib/api.generated";
 import App, { ErrorBoundary } from "~/root";
+import type { ApiBody } from "../../test/api-contract";
 import { api, server } from "../../test/msw";
 import { formPost, routeArgs, TEST_REQUEST_ID, testContext, thrown } from "../../test/route-args";
 import ListEditor, { action, loader } from "./list-editor";
-
-type ListDetail = components["schemas"]["ListDetail"];
 
 const LIST_ID = "0193a1b2-0000-7000-8000-00000000000a";
 const ITEM_ID = "0193a1b2-0000-7000-8000-000000000001";
 const PAGE_URL = `http://localhost/lists/${LIST_ID}`;
 const PATTERN = "/lists/:id";
 
-const list: ListDetail = {
+const list: ApiBody<"/lists/{id}", "get", 200> = {
   id: LIST_ID,
   name: "Weekly shop",
   shareToken: "AAAAAAAAAAAAAAAAAAAAAA",
@@ -25,11 +23,14 @@ const list: ListDetail = {
   items: [{ id: ITEM_ID, name: "Milk", quantity: 2, category: "Dairy", checked: false }],
 };
 
-/** The 400 body the API sends for a validation failure (`TypedResults.ValidationProblem`). */
+/**
+ * The 400 the API sends for a validation failure (`TypedResults.ValidationProblem`),
+ * with its `application/problem+json` content type.
+ */
 function validationProblem(errors: Record<string, string[]>) {
-  return HttpResponse.json(
+  return HttpResponse.json<ApiBody<"/lists/{listId}/items", "post", 400, "application/problem+json">>(
     { type: "https://tools.ietf.org/html/rfc9110#section-15.5.1", title: "One or more validation errors occurred.", status: 400, errors },
-    { status: 400 },
+    { status: 400, headers: { "Content-Type": "application/problem+json" } },
   );
 }
 
@@ -134,7 +135,7 @@ describe("list editor action: add-item", () => {
     server.use(
       http.post(api("/lists/:listId/items"), async ({ request }) => {
         body = await request.json();
-        return HttpResponse.json(
+        return HttpResponse.json<ApiBody<"/lists/{listId}/items", "post", 201>>(
           { id: "0193a1b2-0000-7000-8000-000000000002", name: "Eggs", quantity: 12, category: null, checked: false },
           { status: 201 },
         );
@@ -183,7 +184,13 @@ describe("list editor action: toggle-item", () => {
       http.patch(api("/lists/:listId/items/:itemId"), async ({ request, params }) => {
         patched = `${params.listId}/${params.itemId}`;
         body = await request.json();
-        return HttpResponse.json({ id: ITEM_ID, name: "Milk", quantity: 2, category: "Dairy", checked: sent });
+        return HttpResponse.json<ApiBody<"/lists/{listId}/items/{itemId}", "patch", 200>>({
+          id: ITEM_ID,
+          name: "Milk",
+          quantity: 2,
+          category: "Dairy",
+          checked: sent,
+        });
       }),
     );
 
