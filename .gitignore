@@ -14,6 +14,7 @@ obj/
 playwright-report/
 test-results/
 coverage/
+TestResults/
 
 # Logs, IDEs and OS
 *.log

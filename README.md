@@ -36,7 +36,10 @@ The web app calls the API at `API_URL` (default `http://localhost:5080` outside 
 ## Tests
 
 ```bash
-dotnet test       # API unit and integration tests
+pnpm test                # web tests (Vitest)
+dotnet test              # API unit and integration tests
+pnpm test:coverage       # web coverage: terminal summary, HTML in apps/web/coverage/
+pnpm test:api:coverage   # API coverage: Cobertura XML in TestResults/
 ```
 
 The API tests are in `apps/api.Tests`. Integration tests start their own Postgres in Docker with Testcontainers, so Docker must be running, but `pnpm db:up` isn't needed. Each test creates its own user, and `ApiFixture.ClientFor(userId)` makes requests as that user.
