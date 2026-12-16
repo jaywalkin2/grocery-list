@@ -1,11 +1,13 @@
 name: CI
 
-# PLAN.md says "every PR and push to main". Phase 2 work merges into
-# phase-one, so pushes there run too. Pull requests run against any base.
+# PLAN.md: "every PR and push to main". Pull requests run against any base,
+# so PRs into phase-one are checked too. phase-one has no push trigger: while
+# the phase-one -> main PR is open, each merge into phase-one re-runs CI on
+# that PR instead.
 on:
   pull_request:
   push:
-    branches: [main, phase-one]
+    branches: [main]
 
 permissions:
   contents: read
