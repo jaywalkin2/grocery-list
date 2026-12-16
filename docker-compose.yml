@@ -1,0 +1,22 @@
+name: grocerylist
+
+services:
+  db:
+    image: postgres:18
+    environment:
+      POSTGRES_DB: grocery
+      POSTGRES_USER: grocery
+      # Local development only. Real secrets never live in this file.
+      POSTGRES_PASSWORD: grocery
+    ports:
+      - "5433:5432"
+    volumes:
+      - db-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U grocery -d grocery"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  db-data:
