@@ -36,8 +36,11 @@ The web app calls the API at `API_URL` (default `http://localhost:5080` outside 
 ## Tests
 
 ```bash
+pnpm test         # web tests
 dotnet test       # API unit and integration tests
 ```
+
+The web tests use Vitest, Testing Library and MSW. They sit next to the code they test as `*.test.ts(x)` under `apps/web/app/`, and only files there are run. `apps/web/test/` holds shared setup and helpers, not tests. The API is mocked with MSW (`apps/web/test/msw.ts`): a request with no handler fails the test, so each test declares the responses it relies on with `server.use`.
 
 The API tests are in `apps/api.Tests`. Integration tests start their own Postgres in Docker with Testcontainers, so Docker must be running, but `pnpm db:up` isn't needed. Each test creates its own user, and `ApiFixture.ClientFor(userId)` makes requests as that user.
 
